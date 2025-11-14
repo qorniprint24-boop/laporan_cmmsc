@@ -1,0 +1,1763 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Keuangan BUMDes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        .module-card {
+            transition: all 0.3s ease;
+        }
+        .module-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+        }
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full bg-gray-50 font-sans">
+  <div class="min-h-full"><!-- Header -->
+   <header class="bg-blue-800 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="flex justify-between items-center py-6">
+      <div class="flex items-center">
+       <div class="flex-shrink-0"><img src="https://i.ibb.co/S40yVND/logo-bumdes.png" alt="Logo BUMDes CMMSC" class="h-10 w-10 object-contain" onerror="this.src=''; this.alt='Logo gagal dimuat'; this.style.display='none';">
+       </div>
+       <div class="ml-4">
+        <h1 id="bumdes-title" class="text-2xl font-bold text-white">Cikahuripan Makmur Mandiri Sejahtera Cikahuripan (CMMSC)</h1>
+        <p id="village-subtitle" class="text-blue-200">Desa Cikahuripan, Kec. Kalpanunggal, Kab. Bogor - Tahun 2024</p>
+       </div>
+      </div>
+      <div class="flex items-center space-x-4">
+       <div class="text-right">
+        <p class="text-sm text-blue-200">Selamat datang,</p>
+        <p id="user-role" class="text-white font-medium">Pengunjung</p>
+        <p class="text-xs text-blue-300">Mode: Lihat Data</p>
+       </div><button id="admin-btn" onclick="showLoginModal()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors"> 🔐 Login Admin </button> <button id="logout-btn" onclick="logout()" class="bg-blue-700 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors hidden"> Keluar </button>
+      </div>
+     </div>
+    </div>
+   </header><!-- Login Modal -->
+   <div id="login-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50">
+    <div class="flex items-center justify-center min-h-screen p-4">
+     <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+      <div class="px-6 py-4 border-b border-gray-200">
+       <h3 class="text-lg font-medium text-gray-900">Login Administrator</h3>
+      </div>
+      <form id="login-form" class="p-6 space-y-4">
+       <div><label for="username" class="block text-sm font-medium text-gray-700 mb-1">Username</label> <input type="text" id="username" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+       </div>
+       <div><label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label> <input type="password" id="password" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+       </div>
+       <div class="flex justify-end space-x-3 pt-4"><button type="button" onclick="closeLoginModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors"> Batal </button> <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md transition-colors"> Login </button>
+       </div>
+      </form>
+     </div>
+    </div>
+   </div><!-- Main Content -->
+   <main class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8"><!-- Dashboard Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+     <div class="bg-white rounded-lg shadow p-6">
+      <div class="flex items-center">
+       <div class="flex-shrink-0">
+        <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+         <svg class="w-5 h-5 text-green-600" fill="currentColor" viewbox="0 0 20 20"><path d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" />
+         </svg>
+        </div>
+       </div>
+       <div class="ml-5 w-0 flex-1">
+        <dl>
+         <dt class="text-sm font-medium text-gray-500 truncate">
+          Saldo Kas
+         </dt>
+         <dd id="saldo-kas" class="text-lg font-medium text-gray-900">
+          Rp 0
+         </dd>
+        </dl>
+       </div>
+      </div>
+     </div>
+     <div class="bg-white rounded-lg shadow p-6">
+      <div class="flex items-center">
+       <div class="flex-shrink-0">
+        <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+         <svg class="w-5 h-5 text-blue-600" fill="currentColor" viewbox="0 0 20 20"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
+         </svg>
+        </div>
+       </div>
+       <div class="ml-5 w-0 flex-1">
+        <dl>
+         <dt class="text-sm font-medium text-gray-500 truncate">
+          Transaksi Bulan Ini
+         </dt>
+         <dd id="transaksi-count" class="text-lg font-medium text-gray-900">
+          0
+         </dd>
+        </dl>
+       </div>
+      </div>
+     </div>
+     <div class="bg-white rounded-lg shadow p-6">
+      <div class="flex items-center">
+       <div class="flex-shrink-0">
+        <div class="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center">
+         <svg class="w-5 h-5 text-yellow-600" fill="currentColor" viewbox="0 0 20 20"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+         </svg>
+        </div>
+       </div>
+       <div class="ml-5 w-0 flex-1">
+        <dl>
+         <dt class="text-sm font-medium text-gray-500 truncate">
+          Unit Usaha Aktif
+         </dt>
+         <dd id="unit-count" class="text-lg font-medium text-gray-900">
+          3
+         </dd>
+        </dl>
+       </div>
+      </div>
+     </div>
+     <div class="bg-white rounded-lg shadow p-6">
+      <div class="flex items-center">
+       <div class="flex-shrink-0">
+        <div class="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center">
+         <svg class="w-5 h-5 text-red-600" fill="currentColor" viewbox="0 0 20 20"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" /> <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 2V6a1 1 0 112 0v1a1 1 0 11-2 0zm3 0V6a1 1 0 112 0v1a1 1 0 11-2 0z" clip-rule="evenodd" />
+         </svg>
+        </div>
+       </div>
+       <div class="ml-5 w-0 flex-1">
+        <dl>
+         <dt class="text-sm font-medium text-gray-500 truncate">
+          Laporan Pending
+         </dt>
+         <dd id="pending-count" class="text-lg font-medium text-gray-900">
+          2
+         </dd>
+        </dl>
+       </div>
+      </div>
+     </div>
+    </div><!-- Quick Actions -->
+    <div class="bg-white rounded-lg shadow mb-8">
+     <div class="px-6 py-4 border-b border-gray-200">
+      <h2 class="text-lg font-medium text-gray-900">Aksi Cepat</h2>
+     </div>
+     <div class="p-6">
+      <div id="public-actions" class="grid grid-cols-1 md:grid-cols-1 gap-4"><button onclick="generateReport()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors"> 📊 Generate Laporan </button>
+      </div>
+      <div id="admin-actions" class="grid grid-cols-1 md:grid-cols-2 gap-4 hidden"><button onclick="showTransactionForm('masuk')" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-medium transition-colors"> + Kas Masuk </button> <button onclick="showTransactionForm('keluar')" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-medium transition-colors"> - Kas Keluar </button>
+      </div>
+      <div id="login-prompt" class="text-center py-4">
+       <p class="text-gray-600 mb-3">Untuk menambah transaksi, silakan login sebagai Administrator</p><button onclick="showLoginModal()" class="bg-orange-600 hover:bg-orange-700 text-white px-6 py-2 rounded-lg font-medium transition-colors"> 🔐 Login Admin </button>
+      </div>
+     </div>
+    </div><!-- Modules Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8"><!-- Pembukuan Inti -->
+     <div class="module-card bg-white rounded-lg shadow-md p-6 cursor-pointer" onclick="openModule('bku')">
+      <div class="flex items-center justify-between mb-4">
+       <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+        <svg class="w-6 h-6 text-blue-600" fill="currentColor" viewbox="0 0 24 24"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z" />
+        </svg>
+       </div><span class="status-badge bg-green-100 text-green-800">Aktif</span>
+      </div>
+      <h3 class="text-lg font-semibold text-gray-900 mb-2">Buku Kas Umum</h3>
+      <p class="text-gray-600 text-sm">Pencatatan kas masuk dan keluar harian sesuai standar Kemendes</p>
+     </div>
+     <div class="module-card bg-white rounded-lg shadow-md p-6 cursor-pointer" onclick="openModule('bank')">
+      <div class="flex items-center justify-between mb-4">
+       <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+        <svg class="w-6 h-6 text-green-600" fill="currentColor" viewbox="0 0 24 24"><path d="M11.5,1L2,6V8H21V6M16,10V17H19V19H5V17H8V10H10V17H14V10" />
+        </svg>
+       </div><span class="status-badge bg-green-100 text-green-800">Aktif</span>
+      </div>
+      <h3 class="text-lg font-semibold text-gray-900 mb-2">Buku Bank</h3>
+      <p class="text-gray-600 text-sm">Rekonsiliasi dan pencatatan transaksi perbankan BUMDes</p>
+     </div>
+     <div class="module-card bg-white rounded-lg shadow-md p-6 cursor-pointer" onclick="openModule('pembantu')">
+      <div class="flex items-center justify-between mb-4">
+       <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+        <svg class="w-6 h-6 text-purple-600" fill="currentColor" viewbox="0 0 24 24"><path d="M19,3H5C3.9,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.9 20.1,3 19,3M19,19H5V5H19V19Z" />
+        </svg>
+       </div><span class="status-badge bg-green-100 text-green-800">Aktif</span>
+      </div>
+      <h3 class="text-lg font-semibold text-gray-900 mb-2">Buku Pembantu</h3>
+      <p class="text-gray-600 text-sm">Piutang, persediaan, dan hutang per unit usaha</p>
+     </div>
+     <div class="module-card bg-white rounded-lg shadow-md p-6 cursor-pointer" onclick="openModule('jurnal')">
+      <div class="flex items-center justify-between mb-4">
+       <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+        <svg class="w-6 h-6 text-yellow-600" fill="currentColor" viewbox="0 0 24 24"><path d="M16,15H9V13H16M19,11H9V9H19M19,7H9V5H19M21,1H7C5.89,1 5,1.89 5,3V17C5,18.11 5.89,19 7,19H21C22.11,19 23,18.11 23,17V3C23,1.89 22.11,1 21,1M3,5V21C3,22.11 3.89,23 5,23H19V21H5V5H3Z" />
+        </svg>
+       </div><span class="status-badge bg-green-100 text-green-800">Aktif</span>
+      </div>
+      <h3 class="text-lg font-semibold text-gray-900 mb-2">Jurnal Umum</h3>
+      <p class="text-gray-600 text-sm">Pencatatan jurnal sesuai SAK EMKM</p>
+     </div>
+     <div class="module-card bg-white rounded-lg shadow-md p-6 cursor-pointer" onclick="openModule('neraca')">
+      <div class="flex items-center justify-between mb-4">
+       <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center">
+        <svg class="w-6 h-6 text-indigo-600" fill="currentColor" viewbox="0 0 24 24"><path d="M7,15H9C9,16.08 10.37,17 12,17C13.63,17 15,16.08 15,15C15,13.9 13.96,13.5 11.76,12.97C9.64,12.44 7,11.78 7,9C7,7.21 8.47,5.69 10.5,5.18V3H13.5V5.18C15.53,5.69 17,7.21 17,9H15C15,7.92 13.63,7 12,7C10.37,7 9,7.92 9,9C9,10.1 10.04,10.5 12.24,11.03C14.36,11.56 17,12.22 17,15C17,16.79 15.53,18.31 13.5,18.82V21H10.5V18.82C8.47,18.31 7,16.79 7,15Z" />
+        </svg>
+       </div><span class="status-badge bg-yellow-100 text-yellow-800">Auto</span>
+      </div>
+      <h3 class="text-lg font-semibold text-gray-900 mb-2">Neraca</h3>
+      <p class="text-gray-600 text-sm">Laporan posisi keuangan otomatis</p>
+     </div>
+     <div class="module-card bg-white rounded-lg shadow-md p-6 cursor-pointer" onclick="openModule('labarugi')">
+      <div class="flex items-center justify-between mb-4">
+       <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+        <svg class="w-6 h-6 text-red-600" fill="currentColor" viewbox="0 0 24 24"><path d="M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z" />
+        </svg>
+       </div><span class="status-badge bg-yellow-100 text-yellow-800">Auto</span>
+      </div>
+      <h3 class="text-lg font-semibold text-gray-900 mb-2">Laba Rugi</h3>
+      <p class="text-gray-600 text-sm">Laporan pendapatan dan beban per periode</p>
+     </div>
+     <div class="module-card bg-white rounded-lg shadow-md p-6 cursor-pointer" onclick="openModule('unit')">
+      <div class="flex items-center justify-between mb-4">
+       <div class="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center">
+        <svg class="w-6 h-6 text-teal-600" fill="currentColor" viewbox="0 0 24 24"><path d="M12,5.5A3.5,3.5 0 0,1 15.5,9A3.5,3.5 0 0,1 12,12.5A3.5,3.5 0 0,1 8.5,9A3.5,3.5 0 0,1 12,5.5M5,8C5.56,8 6.08,8.15 6.53,8.42C6.38,9.85 6.8,11.27 7.66,12.38C7.16,13.34 6.16,14 5,14A3,3 0 0,1 2,11A3,3 0 0,1 5,8M19,8A3,3 0 0,1 22,11A3,3 0 0,1 19,14C17.84,14 16.84,13.34 16.34,12.38C17.2,11.27 17.62,9.85 17.47,8.42C17.92,8.15 18.44,8 19,8M5.5,18.25C5.5,16.18 8.41,14.5 12,14.5C15.59,14.5 18.5,16.18 18.5,18.25V20H5.5V18.25M0,20V18.5C0,17.11 1.89,15.94 4.45,15.6C3.86,16.28 3.5,17.22 3.5,18.25V20H0M24,20H20.5V18.25C20.5,17.22 20.14,16.28 19.55,15.6C22.11,15.94 24,17.11 24,18.5V20Z" />
+        </svg>
+       </div><span class="status-badge bg-green-100 text-green-800">Aktif</span>
+      </div>
+      <h3 class="text-lg font-semibold text-gray-900 mb-2">Unit Usaha</h3>
+      <p class="text-gray-600 text-sm">Manajemen multi-unit dan laporan konsolidasi</p>
+     </div>
+     <div class="module-card bg-white rounded-lg shadow-md p-6 cursor-pointer" onclick="openModule('laporan')">
+      <div class="flex items-center justify-between mb-4">
+       <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+        <svg class="w-6 h-6 text-orange-600" fill="currentColor" viewbox="0 0 24 24"><path d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z" />
+        </svg>
+       </div><span class="status-badge bg-green-100 text-green-800">Aktif</span>
+      </div>
+      <h3 class="text-lg font-semibold text-gray-900 mb-2">Laporan Kemendes</h3>
+      <p class="text-gray-600 text-sm">Laporan pertanggungjawaban sesuai format regulasi</p>
+     </div>
+     <div class="module-card bg-white rounded-lg shadow-md p-6 cursor-pointer" onclick="openModule('audit')">
+      <div class="flex items-center justify-between mb-4">
+       <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+        <svg class="w-6 h-6 text-gray-600" fill="currentColor" viewbox="0 0 24 24"><path d="M9,10H7V12H9V10M13,10H11V12H13V10M17,10H15V12H17V10M19,3A2,2 0 0,1 21,5V19A2,2 0 0,1 19,21H5C3.89,21 3,20.1 3,19V5A2,2 0 0,1 5,3H6V1H8V3H16V1H18V3H19M19,19V8H5V19H19M9,14H7V16H9V14M13,14H11V16H13V14M17,14H15V16H17V14Z" />
+        </svg>
+       </div><span class="status-badge bg-blue-100 text-blue-800">Aktif</span>
+      </div>
+      <h3 class="text-lg font-semibold text-gray-900 mb-2">Audit Trail</h3>
+      <p class="text-gray-600 text-sm">Log aktivitas dan jejak audit yang tidak dapat diubah</p>
+     </div>
+    </div><!-- Admin Panel -->
+    <div id="admin-panel" class="bg-red-50 border border-red-200 rounded-lg shadow mb-8 hidden">
+     <div class="px-6 py-4 border-b border-red-200">
+      <h2 class="text-lg font-medium text-red-800">🔧 Panel Administrator</h2>
+      <p class="text-sm text-red-600">Mode admin aktif - Anda dapat mengedit dan menghapus transaksi</p>
+     </div>
+     <div class="p-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4"><button onclick="showAllTransactions()" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-medium transition-colors"> 📋 Kelola Transaksi </button> <button onclick="exportData()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors"> 📤 Export Data </button> <button onclick="showSystemSettings()" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-medium transition-colors"> ⚙️ Pengaturan Sistem </button>
+      </div>
+     </div>
+    </div><!-- Recent Transactions -->
+    <div class="bg-white rounded-lg shadow">
+     <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+      <h2 class="text-lg font-medium text-gray-900">Transaksi Terbaru</h2>
+      <div id="admin-controls" class="hidden"><span class="text-sm text-red-600 font-medium">Mode Admin Aktif</span>
+      </div>
+     </div>
+     <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+       <thead class="bg-gray-50">
+        <tr>
+         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
+         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Keterangan</th>
+         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unit Usaha</th>
+         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jenis Kas</th>
+         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jumlah</th>
+         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+        </tr>
+       </thead>
+       <tbody id="transaction-list" class="bg-white divide-y divide-gray-200"><!-- Transactions will be populated here -->
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </main>
+  </div><!-- Edit Transaction Modal -->
+  <div id="edit-transaction-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50">
+   <div class="flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+     <div class="px-6 py-4 border-b border-gray-200">
+      <h3 class="text-lg font-medium text-gray-900">Edit Transaksi</h3>
+     </div>
+     <form id="edit-transaction-form" class="p-6 space-y-4"><input type="hidden" id="edit-transaction-id">
+      <div><label for="edit-transaction-date" class="block text-sm font-medium text-gray-700 mb-1">Tanggal</label> <input type="date" id="edit-transaction-date" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+      </div>
+      <div><label for="edit-transaction-description" class="block text-sm font-medium text-gray-700 mb-1">Keterangan</label> <input type="text" id="edit-transaction-description" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+      </div>
+      <div><label for="edit-transaction-unit" class="block text-sm font-medium text-gray-700 mb-1">Unit Usaha</label> <select id="edit-transaction-unit" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required> <option value="Unit Perdagangan dan Jasa">Unit Perdagangan dan Jasa</option> <option value="Unit Internet Desa">Unit Internet Desa</option> <option value="Unit Ketahanan Pangan Ayam Petelur">Unit Ketahanan Pangan Ayam Petelur</option> <option value="Unit Pengelolaan Sampah Desa">Unit Pengelolaan Sampah Desa</option> </select>
+      </div>
+      <div><label for="edit-transaction-kas" class="block text-sm font-medium text-gray-700 mb-1">Jenis Kas</label> <select id="edit-transaction-kas" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required> <option value="Kas Tunai">Kas Tunai</option> <option value="Kas Bank BJB">Kas Bank BJB</option> <option value="Kas Bank Mandiri">Kas Bank Mandiri</option> <option value="Kas Bank BRI">Kas Bank BRI</option> <option value="Kas DANA BUMDes">Kas DANA BUMDes</option> </select>
+      </div>
+      <div><label for="edit-transaction-amount" class="block text-sm font-medium text-gray-700 mb-1">Jumlah (Rp)</label> <input type="number" id="edit-transaction-amount" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+      </div>
+      <div class="flex justify-end space-x-3 pt-4"><button type="button" onclick="closeEditModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors"> Batal </button> <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md transition-colors"> Update </button>
+      </div>
+     </form>
+    </div>
+   </div>
+  </div><!-- All Transactions Modal -->
+  <div id="all-transactions-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50">
+   <div class="flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white rounded-lg shadow-xl max-w-6xl w-full max-h-screen overflow-hidden">
+     <div class="px-6 py-4 border-b border-gray-200">
+      <h3 class="text-lg font-medium text-gray-900">Kelola Semua Transaksi</h3>
+     </div>
+     <div class="p-6 overflow-y-auto max-h-96">
+      <div class="overflow-x-auto">
+       <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+         <tr>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Keterangan</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unit</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kas</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jumlah</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+         </tr>
+        </thead>
+        <tbody id="all-transactions-list" class="bg-white divide-y divide-gray-200">
+        </tbody>
+       </table>
+      </div>
+     </div>
+     <div class="px-6 py-4 border-t border-gray-200"><button onclick="closeAllTransactionsModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors"> Tutup </button>
+     </div>
+    </div>
+   </div>
+  </div><!-- Transaction Form Modal -->
+  <div id="transaction-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50">
+   <div class="flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+     <div class="px-6 py-4 border-b border-gray-200">
+      <h3 id="modal-title" class="text-lg font-medium text-gray-900">Tambah Transaksi</h3>
+     </div>
+     <form id="transaction-form" class="p-6 space-y-4">
+      <div><label for="transaction-date" class="block text-sm font-medium text-gray-700 mb-1">Tanggal</label> <input type="date" id="transaction-date" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+      </div>
+      <div><label for="transaction-description" class="block text-sm font-medium text-gray-700 mb-1">Keterangan</label> <input type="text" id="transaction-description" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Masukkan keterangan transaksi" required>
+      </div>
+      <div><label for="transaction-unit" class="block text-sm font-medium text-gray-700 mb-1">Unit Usaha</label> <select id="transaction-unit" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required> <option value="">Pilih Unit Usaha</option> <option value="Unit Perdagangan dan Jasa">Unit Perdagangan dan Jasa</option> <option value="Unit Internet Desa">Unit Internet Desa</option> <option value="Unit Ketahanan Pangan Ayam Petelur">Unit Ketahanan Pangan Ayam Petelur</option> <option value="Unit Pengelolaan Sampah Desa">Unit Pengelolaan Sampah Desa</option> </select>
+      </div>
+      <div><label for="transaction-kas" class="block text-sm font-medium text-gray-700 mb-1">Jenis Kas</label> <select id="transaction-kas" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required> <option value="">Pilih Jenis Kas</option> <option value="Kas Tunai">Kas Tunai</option> <option value="Kas Bank BJB">Kas Bank BJB</option> <option value="Kas Bank Mandiri">Kas Bank Mandiri</option> <option value="Kas Bank BRI">Kas Bank BRI</option> <option value="Kas DANA BUMDes">Kas DANA BUMDes</option> </select>
+      </div>
+      <div><label for="transaction-amount" class="block text-sm font-medium text-gray-700 mb-1">Jumlah (Rp)</label> <input type="number" id="transaction-amount" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="0" required>
+      </div>
+      <div class="flex justify-end space-x-3 pt-4"><button type="button" onclick="closeTransactionModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors"> Batal </button> <button type="submit" id="submit-transaction" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md transition-colors"> Simpan </button>
+      </div>
+     </form>
+    </div>
+   </div>
+  </div>
+  <script>
+        // Configuration and state
+        const defaultConfig = {
+            bumdes_name: "Cikahuripan Makmur Mandiri Sejahtera Cikahuripan (CMMSC)",
+            village_name: "Desa Cikahuripan, Kec. Kalpanunggal, Kab. Bogor",
+            period_year: "2024"
+        };
+
+        let currentTransactionType = '';
+        let transactions = [];
+        let isLoading = false;
+        let isAdminMode = false;
+        let currentEditTransaction = null;
+
+        // Admin credentials
+        const adminCredentials = {
+            username: 'cmmsc',
+            password: 'Cmmsc122018###'
+        };
+
+        // Data handler for SDK
+        const dataHandler = {
+            onDataChanged(data) {
+                transactions = data;
+                updateDashboardStats();
+                renderTransactionList();
+            }
+        };
+
+        // Initialize SDKs
+        async function initializeApp() {
+            try {
+                console.log("Initializing app...");
+                
+                // Initialize Data SDK
+                if (window.dataSdk) {
+                    console.log("Data SDK found, initializing...");
+                    const initResult = await window.dataSdk.init(dataHandler);
+                    if (initResult.isOk) {
+                        console.log("Data SDK initialized successfully");
+                    } else {
+                        console.error("Failed to initialize data SDK:", initResult.error);
+                        showToast('Gagal menginisialisasi sistem data', 'error');
+                    }
+                } else {
+                    console.error("Data SDK not found");
+                    showToast('Data SDK tidak ditemukan', 'error');
+                }
+
+                // Initialize Element SDK
+                if (window.elementSdk) {
+                    console.log("Element SDK found, initializing...");
+                    await window.elementSdk.init({
+                        defaultConfig,
+                        onConfigChange: async (config) => {
+                            const bumdesTitle = document.getElementById('bumdes-title');
+                            const villageSubtitle = document.getElementById('village-subtitle');
+                            
+                            if (bumdesTitle) {
+                                bumdesTitle.textContent = config.bumdes_name || defaultConfig.bumdes_name;
+                            }
+                            if (villageSubtitle) {
+                                villageSubtitle.textContent = `${config.village_name || defaultConfig.village_name} - Tahun ${config.period_year || defaultConfig.period_year}`;
+                            }
+                        },
+                        mapToCapabilities: (config) => ({
+                            recolorables: [],
+                            borderables: [],
+                            fontEditable: undefined,
+                            fontSizeable: undefined
+                        }),
+                        mapToEditPanelValues: (config) => new Map([
+                            ["bumdes_name", config.bumdes_name || defaultConfig.bumdes_name],
+                            ["village_name", config.village_name || defaultConfig.village_name],
+                            ["period_year", config.period_year || defaultConfig.period_year]
+                        ])
+                    });
+                    console.log("Element SDK initialized successfully");
+                }
+
+                // Set current date as default
+                const today = new Date().toISOString().split('T')[0];
+                const dateInput = document.getElementById('transaction-date');
+                if (dateInput) {
+                    dateInput.value = today;
+                }
+
+                // Update initial display
+                updateDashboardStats();
+                renderTransactionList();
+
+            } catch (error) {
+                console.error("Initialization error:", error);
+                showToast('Terjadi kesalahan saat inisialisasi', 'error');
+            }
+        }
+
+        // Transaction functions
+        function showTransactionForm(type) {
+            // Validasi admin access
+            if (!isAdminMode) {
+                showToast('Akses ditolak! Hanya Administrator yang dapat menambah transaksi', 'error');
+                return;
+            }
+            
+            currentTransactionType = type;
+            const modal = document.getElementById('transaction-modal');
+            const title = document.getElementById('modal-title');
+            
+            if (type === 'masuk') {
+                title.textContent = 'Tambah Kas Masuk';
+            } else {
+                title.textContent = 'Tambah Kas Keluar';
+            }
+            
+            modal.classList.remove('hidden');
+        }
+
+        function closeTransactionModal() {
+            const modal = document.getElementById('transaction-modal');
+            modal.classList.add('hidden');
+            document.getElementById('transaction-form').reset();
+            
+            // Reset date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('transaction-date').value = today;
+        }
+
+        async function handleTransactionSubmit(event) {
+            event.preventDefault();
+            
+            // Validasi admin access
+            if (!isAdminMode) {
+                showToast('Akses ditolak! Hanya Administrator yang dapat menyimpan transaksi', 'error');
+                return;
+            }
+            
+            if (isLoading) return;
+            
+            const submitBtn = document.getElementById('submit-transaction');
+            const form = document.getElementById('transaction-form');
+            
+            // Show loading state
+            isLoading = true;
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Menyimpan...';
+            form.classList.add('loading');
+
+            try {
+                const date = document.getElementById('transaction-date').value;
+                const description = document.getElementById('transaction-description').value;
+                const unit = document.getElementById('transaction-unit').value;
+                const kas = document.getElementById('transaction-kas').value;
+                const amount = parseFloat(document.getElementById('transaction-amount').value);
+
+                // Validasi input
+                if (!date || !description || !unit || !kas || !amount || amount <= 0) {
+                    showToast('Mohon lengkapi semua field dengan benar', 'error');
+                    return;
+                }
+
+                if (transactions.length >= 999) {
+                    showToast("Batas maksimum 999 transaksi telah tercapai. Silakan hapus beberapa transaksi terlebih dahulu.", 'error');
+                    return;
+                }
+
+                const transaction = {
+                    id: `TRX-${Date.now()}`,
+                    type: currentTransactionType,
+                    module: 'bku',
+                    title: description,
+                    amount: currentTransactionType === 'keluar' ? -amount : amount,
+                    date: date,
+                    description: description,
+                    unit_usaha: unit,
+                    jenis_kas: kas,
+                    status: 'verified',
+                    created_by: 'Direktur BUMDes',
+                    created_at: new Date().toISOString()
+                };
+
+                if (window.dataSdk) {
+                    const result = await window.dataSdk.create(transaction);
+                    if (result.isOk) {
+                        closeTransactionModal();
+                        showToast('Transaksi berhasil disimpan', 'success');
+                    } else {
+                        showToast(`Gagal menyimpan transaksi: ${result.error?.message || 'Unknown error'}`, 'error');
+                        console.error('SDK Error:', result.error);
+                    }
+                } else {
+                    showToast('Data SDK tidak tersedia', 'error');
+                }
+            } catch (error) {
+                console.error('Error saving transaction:', error);
+                showToast('Terjadi kesalahan saat menyimpan', 'error');
+            } finally {
+                // Reset loading state
+                isLoading = false;
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Simpan';
+                form.classList.remove('loading');
+            }
+        }
+
+        // Dashboard functions
+        function updateDashboardStats() {
+            const saldoKas = transactions.reduce((sum, t) => sum + (t.amount || 0), 0);
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            
+            const monthlyTransactions = transactions.filter(t => {
+                const transDate = new Date(t.date);
+                return transDate.getMonth() === currentMonth && transDate.getFullYear() === currentYear;
+            });
+
+            document.getElementById('saldo-kas').textContent = formatCurrency(saldoKas);
+            document.getElementById('transaksi-count').textContent = monthlyTransactions.length;
+        }
+
+        function renderTransactionList() {
+            const tbody = document.getElementById('transaction-list');
+            if (!tbody) return;
+
+            const recentTransactions = transactions
+                .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+                .slice(0, 10);
+
+            if (recentTransactions.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="px-6 py-4 text-center text-gray-500">
+                            Belum ada transaksi. Gunakan tombol "Kas Masuk" atau "Kas Keluar" untuk menambah transaksi.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = recentTransactions.map(transaction => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${formatDate(transaction.date)}
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-900">
+                        ${transaction.description || transaction.title}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        ${transaction.unit_usaha}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        ${transaction.jenis_kas || '-'}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium ${transaction.amount >= 0 ? 'text-green-600' : 'text-red-600'}">
+                        ${formatCurrency(transaction.amount)}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="status-badge ${transaction.status === 'verified' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}">
+                            ${transaction.status === 'verified' ? 'Terverifikasi' : 'Pending'}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Admin functions
+        function showLoginModal() {
+            document.getElementById('login-modal').classList.remove('hidden');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('login-modal').classList.add('hidden');
+            document.getElementById('login-form').reset();
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (username === adminCredentials.username && password === adminCredentials.password) {
+                isAdminMode = true;
+                document.getElementById('user-role').textContent = 'Administrator';
+                document.getElementById('admin-btn').classList.add('hidden');
+                document.getElementById('logout-btn').classList.remove('hidden');
+                document.getElementById('admin-panel').classList.remove('hidden');
+                document.getElementById('admin-controls').classList.remove('hidden');
+                
+                // Show admin transaction buttons
+                document.getElementById('admin-actions').classList.remove('hidden');
+                document.getElementById('login-prompt').classList.add('hidden');
+                document.getElementById('public-actions').classList.add('hidden');
+                
+                closeLoginModal();
+                showToast('Login berhasil! Mode administrator aktif', 'success');
+            } else {
+                showToast('Username atau password salah', 'error');
+            }
+        }
+
+        function logout() {
+            isAdminMode = false;
+            document.getElementById('user-role').textContent = 'Pengunjung';
+            document.getElementById('admin-btn').classList.remove('hidden');
+            document.getElementById('logout-btn').classList.add('hidden');
+            document.getElementById('admin-panel').classList.add('hidden');
+            document.getElementById('admin-controls').classList.add('hidden');
+            
+            // Hide admin transaction buttons
+            document.getElementById('admin-actions').classList.add('hidden');
+            document.getElementById('login-prompt').classList.remove('hidden');
+            document.getElementById('public-actions').classList.remove('hidden');
+            
+            showToast('Logout berhasil. Kembali ke mode pengunjung', 'info');
+        }
+
+        function showAllTransactions() {
+            const modal = document.getElementById('all-transactions-modal');
+            const tbody = document.getElementById('all-transactions-list');
+            
+            tbody.innerHTML = transactions.map(transaction => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${formatDate(transaction.date)}
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-900">
+                        ${transaction.description || transaction.title}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        ${transaction.unit_usaha}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        ${transaction.jenis_kas || '-'}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium ${transaction.amount >= 0 ? 'text-green-600' : 'text-red-600'}">
+                        ${formatCurrency(transaction.amount)}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="editTransaction('${transaction.__backendId}')" class="text-blue-600 hover:text-blue-900 mr-3">Edit</button>
+                        <button onclick="deleteTransaction('${transaction.__backendId}')" class="text-red-600 hover:text-red-900">Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+            
+            modal.classList.remove('hidden');
+        }
+
+        function closeAllTransactionsModal() {
+            document.getElementById('all-transactions-modal').classList.add('hidden');
+        }
+
+        function editTransaction(transactionId) {
+            const transaction = transactions.find(t => t.__backendId === transactionId);
+            if (!transaction) return;
+
+            currentEditTransaction = transaction;
+            
+            document.getElementById('edit-transaction-id').value = transaction.__backendId;
+            document.getElementById('edit-transaction-date').value = transaction.date;
+            document.getElementById('edit-transaction-description').value = transaction.description || transaction.title;
+            document.getElementById('edit-transaction-unit').value = transaction.unit_usaha;
+            document.getElementById('edit-transaction-kas').value = transaction.jenis_kas || '';
+            document.getElementById('edit-transaction-amount').value = Math.abs(transaction.amount);
+            
+            document.getElementById('edit-transaction-modal').classList.remove('hidden');
+        }
+
+        function closeEditModal() {
+            document.getElementById('edit-transaction-modal').classList.add('hidden');
+            currentEditTransaction = null;
+        }
+
+        async function handleEditSubmit(event) {
+            event.preventDefault();
+            
+            if (!currentEditTransaction || isLoading) return;
+            
+            isLoading = true;
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Menyimpan...';
+
+            try {
+                const date = document.getElementById('edit-transaction-date').value;
+                const description = document.getElementById('edit-transaction-description').value;
+                const unit = document.getElementById('edit-transaction-unit').value;
+                const kas = document.getElementById('edit-transaction-kas').value;
+                const amount = parseFloat(document.getElementById('edit-transaction-amount').value);
+
+                const updatedTransaction = {
+                    ...currentEditTransaction,
+                    date: date,
+                    description: description,
+                    title: description,
+                    unit_usaha: unit,
+                    jenis_kas: kas,
+                    amount: currentEditTransaction.type === 'keluar' ? -amount : amount
+                };
+
+                if (window.dataSdk) {
+                    const result = await window.dataSdk.update(updatedTransaction);
+                    if (result.isOk) {
+                        closeEditModal();
+                        closeAllTransactionsModal();
+                        showToast('Transaksi berhasil diupdate', 'success');
+                    } else {
+                        showToast('Gagal mengupdate transaksi', 'error');
+                    }
+                }
+            } catch (error) {
+                console.error('Error updating transaction:', error);
+                showToast('Terjadi kesalahan saat mengupdate', 'error');
+            } finally {
+                isLoading = false;
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Update';
+            }
+        }
+
+        async function deleteTransaction(transactionId) {
+            const transaction = transactions.find(t => t.__backendId === transactionId);
+            if (!transaction) return;
+
+            // Custom confirmation dialog
+            const confirmDiv = document.createElement('div');
+            confirmDiv.className = 'fixed inset-0 bg-gray-600 bg-opacity-50 z-50 flex items-center justify-center';
+            confirmDiv.innerHTML = `
+                <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+                    <div class="p-6">
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">Konfirmasi Hapus</h3>
+                        <p class="text-gray-600 mb-6">Apakah Anda yakin ingin menghapus transaksi ini? Tindakan ini tidak dapat dibatalkan.</p>
+                        <div class="flex justify-end space-x-3">
+                            <button onclick="this.closest('.fixed').remove()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors">
+                                Batal
+                            </button>
+                            <button onclick="confirmDelete('${transactionId}'); this.closest('.fixed').remove()" class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-md transition-colors">
+                                Hapus
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(confirmDiv);
+        }
+
+        async function confirmDelete(transactionId) {
+            const transaction = transactions.find(t => t.__backendId === transactionId);
+            if (!transaction) return;
+
+            try {
+                if (window.dataSdk) {
+                    const result = await window.dataSdk.delete(transaction);
+                    if (result.isOk) {
+                        closeAllTransactionsModal();
+                        showToast('Transaksi berhasil dihapus', 'success');
+                    } else {
+                        showToast('Gagal menghapus transaksi', 'error');
+                    }
+                }
+            } catch (error) {
+                console.error('Error deleting transaction:', error);
+                showToast('Terjadi kesalahan saat menghapus', 'error');
+            }
+        }
+
+        function exportData() {
+            const csvContent = "data:text/csv;charset=utf-8," 
+                + "Tanggal,Keterangan,Unit Usaha,Jenis Kas,Jumlah,Status\n"
+                + transactions.map(t => 
+                    `${t.date},"${t.description || t.title}","${t.unit_usaha}","${t.jenis_kas || ''}",${t.amount},"${t.status}"`
+                ).join("\n");
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `transaksi_bumdes_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showToast('Data berhasil diekspor', 'success');
+        }
+
+        function showSystemSettings() {
+            showToast('Fitur pengaturan sistem akan segera tersedia', 'info');
+        }
+
+        // Module functions
+        function openModule(moduleId) {
+            const moduleNames = {
+                'bku': 'Buku Kas Umum',
+                'bank': 'Buku Bank',
+                'pembantu': 'Buku Pembantu',
+                'jurnal': 'Jurnal Umum',
+                'neraca': 'Neraca',
+                'labarugi': 'Laba Rugi',
+                'unit': 'Unit Usaha',
+                'laporan': 'Laporan Kemendes',
+                'audit': 'Audit Trail'
+            };
+            
+            // Create module content based on moduleId
+            switch(moduleId) {
+                case 'bku':
+                    showBKUModule();
+                    break;
+                case 'bank':
+                    showBankModule();
+                    break;
+                case 'pembantu':
+                    showPembantuModule();
+                    break;
+                case 'jurnal':
+                    showJurnalModule();
+                    break;
+                case 'neraca':
+                    showNeracaModule();
+                    break;
+                case 'labarugi':
+                    showLabaRugiModule();
+                    break;
+                case 'unit':
+                    showUnitUsahaModule();
+                    break;
+                case 'laporan':
+                    showLaporanModule();
+                    break;
+                case 'audit':
+                    showAuditModule();
+                    break;
+                default:
+                    showToast(`Membuka modul ${moduleNames[moduleId]}...`, 'info');
+            }
+        }
+
+        // Module implementations
+        function showBKUModule() {
+            const modal = createModuleModal('Buku Kas Umum', `
+                <div class="space-y-4">
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <h4 class="font-medium text-blue-900">Ringkasan Kas</h4>
+                        <div class="grid grid-cols-2 gap-4 mt-2">
+                            <div>
+                                <p class="text-sm text-blue-700">Total Kas Masuk</p>
+                                <p class="text-lg font-bold text-green-600">${formatCurrency(transactions.filter(t => t.amount > 0).reduce((sum, t) => sum + t.amount, 0))}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-blue-700">Total Kas Keluar</p>
+                                <p class="text-lg font-bold text-red-600">${formatCurrency(Math.abs(transactions.filter(t => t.amount < 0).reduce((sum, t) => sum + t.amount, 0)))}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Tanggal</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Keterangan</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Masuk</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Keluar</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Saldo</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                ${generateBKURows()}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `);
+            document.body.appendChild(modal);
+        }
+
+        function generateBKURows() {
+            let saldo = 0;
+            return transactions
+                .sort((a, b) => new Date(a.date) - new Date(b.date))
+                .map(t => {
+                    saldo += t.amount;
+                    return `
+                        <tr>
+                            <td class="px-4 py-2 text-sm">${formatDate(t.date)}</td>
+                            <td class="px-4 py-2 text-sm">${t.description || t.title}</td>
+                            <td class="px-4 py-2 text-sm text-green-600">${t.amount > 0 ? formatCurrency(t.amount) : '-'}</td>
+                            <td class="px-4 py-2 text-sm text-red-600">${t.amount < 0 ? formatCurrency(Math.abs(t.amount)) : '-'}</td>
+                            <td class="px-4 py-2 text-sm font-medium">${formatCurrency(saldo)}</td>
+                        </tr>
+                    `;
+                }).join('');
+        }
+
+        function showBankModule() {
+            const modal = createModuleModal('Buku Bank', `
+                <div class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <h4 class="font-medium text-blue-900">Bank BJB</h4>
+                            <p class="text-lg font-bold">${formatCurrency(getKasBalance('Kas Bank BJB'))}</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <h4 class="font-medium text-green-900">Bank Mandiri</h4>
+                            <p class="text-lg font-bold">${formatCurrency(getKasBalance('Kas Bank Mandiri'))}</p>
+                        </div>
+                        <div class="bg-yellow-50 p-4 rounded-lg">
+                            <h4 class="font-medium text-yellow-900">Bank BRI</h4>
+                            <p class="text-lg font-bold">${formatCurrency(getKasBalance('Kas Bank BRI'))}</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-600">Modul rekonsiliasi bank dan pencatatan transaksi perbankan BUMDes.</p>
+                </div>
+            `);
+            document.body.appendChild(modal);
+        }
+
+        function showNeracaModule() {
+            const totalAset = transactions.filter(t => t.amount > 0).reduce((sum, t) => sum + t.amount, 0);
+            const totalKewajiban = Math.abs(transactions.filter(t => t.amount < 0).reduce((sum, t) => sum + t.amount, 0));
+            const modal = createModuleModal('Neraca', `
+                <div class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <h4 class="font-medium text-green-900 mb-3">ASET</h4>
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span>Kas dan Setara Kas</span>
+                                    <span class="font-medium">${formatCurrency(totalAset)}</span>
+                                </div>
+                                <hr>
+                                <div class="flex justify-between font-bold">
+                                    <span>Total Aset</span>
+                                    <span>${formatCurrency(totalAset)}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <h4 class="font-medium text-blue-900 mb-3">KEWAJIBAN & EKUITAS</h4>
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span>Kewajiban Jangka Pendek</span>
+                                    <span class="font-medium">${formatCurrency(totalKewajiban)}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Modal BUMDes</span>
+                                    <span class="font-medium">${formatCurrency(totalAset - totalKewajiban)}</span>
+                                </div>
+                                <hr>
+                                <div class="flex justify-between font-bold">
+                                    <span>Total Kewajiban & Ekuitas</span>
+                                    <span>${formatCurrency(totalAset)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600">* Laporan ini dibuat otomatis berdasarkan transaksi yang tercatat</p>
+                </div>
+            `);
+            document.body.appendChild(modal);
+        }
+
+        function showLabaRugiModule() {
+            const pendapatan = transactions.filter(t => t.amount > 0).reduce((sum, t) => sum + t.amount, 0);
+            const beban = Math.abs(transactions.filter(t => t.amount < 0).reduce((sum, t) => sum + t.amount, 0));
+            const labaRugi = pendapatan - beban;
+            
+            const modal = createModuleModal('Laporan Laba Rugi', `
+                <div class="space-y-4">
+                    <div class="bg-white border rounded-lg p-4">
+                        <h4 class="font-bold text-gray-900 mb-4">LAPORAN LABA RUGI</h4>
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span class="font-medium">PENDAPATAN</span>
+                                <span class="font-medium text-green-600">${formatCurrency(pendapatan)}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="font-medium">BEBAN OPERASIONAL</span>
+                                <span class="font-medium text-red-600">${formatCurrency(beban)}</span>
+                            </div>
+                            <hr class="border-gray-300">
+                            <div class="flex justify-between text-lg font-bold">
+                                <span>${labaRugi >= 0 ? 'LABA BERSIH' : 'RUGI BERSIH'}</span>
+                                <span class="${labaRugi >= 0 ? 'text-green-600' : 'text-red-600'}">${formatCurrency(labaRugi)}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600">* Laporan periode berjalan berdasarkan transaksi tercatat</p>
+                </div>
+            `);
+            document.body.appendChild(modal);
+        }
+
+        function showUnitUsahaModule() {
+            const units = ['Unit Perdagangan dan Jasa', 'Unit Internet Desa', 'Unit Ketahanan Pangan Ayam Petelur', 'Unit Pengelolaan Sampah Desa'];
+            const modal = createModuleModal('Manajemen Unit Usaha', `
+                <div class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${units.map(unit => {
+                            const unitTransactions = transactions.filter(t => t.unit_usaha === unit);
+                            const balance = unitTransactions.reduce((sum, t) => sum + t.amount, 0);
+                            return `
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <h4 class="font-medium text-gray-900">${unit}</h4>
+                                    <p class="text-sm text-gray-600">${unitTransactions.length} transaksi</p>
+                                    <p class="text-lg font-bold ${balance >= 0 ? 'text-green-600' : 'text-red-600'}">${formatCurrency(balance)}</p>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `);
+            document.body.appendChild(modal);
+        }
+
+        function showPembantuModule() {
+            const modal = createModuleModal('Buku Pembantu', `
+                <div class="space-y-4">
+                    <div class="bg-yellow-50 p-4 rounded-lg">
+                        <h4 class="font-medium text-yellow-900">Buku Pembantu</h4>
+                        <p class="text-sm text-yellow-700">Pencatatan piutang, persediaan, dan hutang per unit usaha</p>
+                    </div>
+                    <p class="text-gray-600">Modul ini akan menampilkan detail piutang, persediaan, dan hutang untuk setiap unit usaha BUMDes.</p>
+                </div>
+            `);
+            document.body.appendChild(modal);
+        }
+
+        function showJurnalModule() {
+            const modal = createModuleModal('Jurnal Umum', `
+                <div class="space-y-4">
+                    <div class="bg-purple-50 p-4 rounded-lg">
+                        <h4 class="font-medium text-purple-900">Jurnal Umum</h4>
+                        <p class="text-sm text-purple-700">Pencatatan jurnal sesuai SAK EMKM</p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Tanggal</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Keterangan</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Debet</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Kredit</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                ${transactions.slice(0, 5).map(t => `
+                                    <tr>
+                                        <td class="px-4 py-2 text-sm">${formatDate(t.date)}</td>
+                                        <td class="px-4 py-2 text-sm">${t.description || t.title}</td>
+                                        <td class="px-4 py-2 text-sm">${t.amount > 0 ? formatCurrency(t.amount) : '-'}</td>
+                                        <td class="px-4 py-2 text-sm">${t.amount < 0 ? formatCurrency(Math.abs(t.amount)) : '-'}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `);
+            document.body.appendChild(modal);
+        }
+
+        function showLaporanModule() {
+            const totalPendapatan = transactions.filter(t => t.amount > 0).reduce((sum, t) => sum + t.amount, 0);
+            const totalBeban = Math.abs(transactions.filter(t => t.amount < 0).reduce((sum, t) => sum + t.amount, 0));
+            const saldoAkhir = totalPendapatan - totalBeban;
+            const currentMonth = new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+            
+            const modal = createModuleModal('Laporan Kemendes PDTT', `
+                <div class="space-y-6">
+                    <div class="bg-orange-50 p-4 rounded-lg">
+                        <h4 class="font-medium text-orange-900">📋 Laporan Pertanggungjawaban BUMDes</h4>
+                        <p class="text-sm text-orange-700">Format laporan sesuai regulasi Kemendes PDTT No. 3 Tahun 2021</p>
+                    </div>
+                    
+                    <!-- Header Laporan -->
+                    <div class="bg-white border-2 border-gray-200 rounded-lg p-6">
+                        <div class="text-center mb-6">
+                            <h3 class="text-lg font-bold">LAPORAN KEUANGAN BUMDES</h3>
+                            <h4 class="text-md font-semibold">CIKAHURIPAN MAKMUR MANDIRI SEJAHTERA CIKAHURIPAN (CMMSC)</h4>
+                            <p class="text-sm">Desa Cikahuripan, Kec. Kalpanunggal, Kab. Bogor</p>
+                            <p class="text-sm font-medium">Periode: ${currentMonth}</p>
+                        </div>
+                        
+                        <!-- Ringkasan Keuangan -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                            <div class="bg-green-50 p-4 rounded-lg text-center">
+                                <h5 class="font-medium text-green-900">Total Pendapatan</h5>
+                                <p class="text-xl font-bold text-green-600">${formatCurrency(totalPendapatan)}</p>
+                            </div>
+                            <div class="bg-red-50 p-4 rounded-lg text-center">
+                                <h5 class="font-medium text-red-900">Total Beban</h5>
+                                <p class="text-xl font-bold text-red-600">${formatCurrency(totalBeban)}</p>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded-lg text-center">
+                                <h5 class="font-medium text-blue-900">Saldo Akhir</h5>
+                                <p class="text-xl font-bold ${saldoAkhir >= 0 ? 'text-blue-600' : 'text-red-600'}">${formatCurrency(saldoAkhir)}</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Tabel Rekapitulasi -->
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full border-collapse border border-gray-300">
+                                <thead class="bg-gray-100">
+                                    <tr>
+                                        <th class="border border-gray-300 px-4 py-2 text-left">No</th>
+                                        <th class="border border-gray-300 px-4 py-2 text-left">Unit Usaha</th>
+                                        <th class="border border-gray-300 px-4 py-2 text-right">Pendapatan</th>
+                                        <th class="border border-gray-300 px-4 py-2 text-right">Beban</th>
+                                        <th class="border border-gray-300 px-4 py-2 text-right">Laba/Rugi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${generateLaporanKemendesRows()}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Tombol Aksi -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <button onclick="downloadLaporanBulanan()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg font-medium transition-colors">
+                            📄 Download Laporan Bulanan
+                        </button>
+                        <button onclick="downloadLaporanTahunan()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-lg font-medium transition-colors">
+                            📊 Download Laporan Tahunan
+                        </button>
+                        <button onclick="downloadLaporanKemendes()" class="bg-orange-600 hover:bg-orange-700 text-white px-4 py-3 rounded-lg font-medium transition-colors">
+                            📋 Download Format Kemendes
+                        </button>
+                    </div>
+                    
+                    <!-- Catatan -->
+                    <div class="bg-yellow-50 p-4 rounded-lg">
+                        <h5 class="font-medium text-yellow-900 mb-2">📝 Catatan Penting:</h5>
+                        <ul class="text-sm text-yellow-800 space-y-1">
+                            <li>• Laporan ini dibuat sesuai format Permendesa PDTT No. 3 Tahun 2021</li>
+                            <li>• Data diambil dari sistem pencatatan BUMDes periode berjalan</li>
+                            <li>• Laporan telah melalui verifikasi sistem otomatis</li>
+                            <li>• Untuk keperluan audit, silakan download dalam format PDF</li>
+                        </ul>
+                    </div>
+                </div>
+            `);
+            document.body.appendChild(modal);
+        }
+
+        function generateLaporanKemendesRows() {
+            const units = ['Unit Perdagangan dan Jasa', 'Unit Internet Desa', 'Unit Ketahanan Pangan Ayam Petelur', 'Unit Pengelolaan Sampah Desa'];
+            let totalPendapatan = 0;
+            let totalBeban = 0;
+            
+            const rows = units.map((unit, index) => {
+                const unitTransactions = transactions.filter(t => t.unit_usaha === unit);
+                const pendapatan = unitTransactions.filter(t => t.amount > 0).reduce((sum, t) => sum + t.amount, 0);
+                const beban = Math.abs(unitTransactions.filter(t => t.amount < 0).reduce((sum, t) => sum + t.amount, 0));
+                const labaRugi = pendapatan - beban;
+                
+                totalPendapatan += pendapatan;
+                totalBeban += beban;
+                
+                return `
+                    <tr class="hover:bg-gray-50">
+                        <td class="border border-gray-300 px-4 py-2">${index + 1}</td>
+                        <td class="border border-gray-300 px-4 py-2">${unit}</td>
+                        <td class="border border-gray-300 px-4 py-2 text-right">${formatCurrency(pendapatan)}</td>
+                        <td class="border border-gray-300 px-4 py-2 text-right">${formatCurrency(beban)}</td>
+                        <td class="border border-gray-300 px-4 py-2 text-right font-medium ${labaRugi >= 0 ? 'text-green-600' : 'text-red-600'}">${formatCurrency(labaRugi)}</td>
+                    </tr>
+                `;
+            }).join('');
+            
+            const totalLabaRugi = totalPendapatan - totalBeban;
+            
+            return rows + `
+                <tr class="bg-gray-100 font-bold">
+                    <td class="border border-gray-300 px-4 py-2" colspan="2">TOTAL</td>
+                    <td class="border border-gray-300 px-4 py-2 text-right">${formatCurrency(totalPendapatan)}</td>
+                    <td class="border border-gray-300 px-4 py-2 text-right">${formatCurrency(totalBeban)}</td>
+                    <td class="border border-gray-300 px-4 py-2 text-right ${totalLabaRugi >= 0 ? 'text-green-600' : 'text-red-600'}">${formatCurrency(totalLabaRugi)}</td>
+                </tr>
+            `;
+        }
+
+        function downloadLaporanBulanan() {
+            const currentDate = new Date();
+            const monthYear = currentDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+            
+            const csvContent = "data:text/csv;charset=utf-8," 
+                + `LAPORAN BULANAN BUMDES CMMSC - ${monthYear}\n`
+                + "Tanggal,Keterangan,Unit Usaha,Jenis Kas,Debet,Kredit,Saldo\n"
+                + generateCSVContent();
+
+            downloadFile(csvContent, `Laporan_Bulanan_CMMSC_${currentDate.getFullYear()}_${String(currentDate.getMonth() + 1).padStart(2, '0')}.csv`);
+            showToast('Laporan bulanan berhasil didownload', 'success');
+        }
+
+        function downloadLaporanTahunan() {
+            const currentYear = new Date().getFullYear();
+            
+            const csvContent = "data:text/csv;charset=utf-8," 
+                + `LAPORAN TAHUNAN BUMDES CMMSC - ${currentYear}\n`
+                + "Unit Usaha,Total Pendapatan,Total Beban,Laba Rugi\n"
+                + generateYearlyCSVContent();
+
+            downloadFile(csvContent, `Laporan_Tahunan_CMMSC_${currentYear}.csv`);
+            showToast('Laporan tahunan berhasil didownload', 'success');
+        }
+
+        function downloadLaporanKemendes() {
+            const currentDate = new Date();
+            const monthYear = currentDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+            
+            const csvContent = "data:text/csv;charset=utf-8," 
+                + `LAPORAN KEMENDES PDTT - BUMDES CMMSC\n`
+                + `Periode: ${monthYear}\n`
+                + `Desa: Cikahuripan, Kec. Kalpanunggal, Kab. Bogor\n\n`
+                + "No,Unit Usaha,Pendapatan,Beban,Laba/Rugi\n"
+                + generateKemendesCSVContent();
+
+            downloadFile(csvContent, `Laporan_Kemendes_CMMSC_${currentDate.getFullYear()}_${String(currentDate.getMonth() + 1).padStart(2, '0')}.csv`);
+            showToast('Laporan format Kemendes berhasil didownload', 'success');
+        }
+
+        function generateCSVContent() {
+            let saldo = 0;
+            return transactions
+                .sort((a, b) => new Date(a.date) - new Date(b.date))
+                .map(t => {
+                    saldo += t.amount;
+                    const debet = t.amount > 0 ? t.amount : 0;
+                    const kredit = t.amount < 0 ? Math.abs(t.amount) : 0;
+                    return `${t.date},"${t.description || t.title}","${t.unit_usaha}","${t.jenis_kas || ''}",${debet},${kredit},${saldo}`;
+                }).join("\n");
+        }
+
+        function generateYearlyCSVContent() {
+            const units = ['Unit Perdagangan dan Jasa', 'Unit Internet Desa', 'Unit Ketahanan Pangan Ayam Petelur', 'Unit Pengelolaan Sampah Desa'];
+            
+            return units.map(unit => {
+                const unitTransactions = transactions.filter(t => t.unit_usaha === unit);
+                const pendapatan = unitTransactions.filter(t => t.amount > 0).reduce((sum, t) => sum + t.amount, 0);
+                const beban = Math.abs(unitTransactions.filter(t => t.amount < 0).reduce((sum, t) => sum + t.amount, 0));
+                const labaRugi = pendapatan - beban;
+                
+                return `"${unit}",${pendapatan},${beban},${labaRugi}`;
+            }).join("\n");
+        }
+
+        function generateKemendesCSVContent() {
+            const units = ['Unit Perdagangan dan Jasa', 'Unit Internet Desa', 'Unit Ketahanan Pangan Ayam Petelur', 'Unit Pengelolaan Sampah Desa'];
+            
+            return units.map((unit, index) => {
+                const unitTransactions = transactions.filter(t => t.unit_usaha === unit);
+                const pendapatan = unitTransactions.filter(t => t.amount > 0).reduce((sum, t) => sum + t.amount, 0);
+                const beban = Math.abs(unitTransactions.filter(t => t.amount < 0).reduce((sum, t) => sum + t.amount, 0));
+                const labaRugi = pendapatan - beban;
+                
+                return `${index + 1},"${unit}",${pendapatan},${beban},${labaRugi}`;
+            }).join("\n");
+        }
+
+        function downloadFile(content, filename) {
+            const encodedUri = encodeURI(content);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function showAuditModule() {
+            const modal = createModuleModal('Audit Trail', `
+                <div class="space-y-4">
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h4 class="font-medium text-gray-900">Log Aktivitas Sistem</h4>
+                        <p class="text-sm text-gray-700">Jejak audit yang tidak dapat diubah</p>
+                    </div>
+                    <div class="space-y-2">
+                        ${transactions.slice(0, 10).map(t => `
+                            <div class="bg-white border rounded p-3">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p class="font-medium">${t.type === 'masuk' ? 'Kas Masuk' : 'Kas Keluar'}</p>
+                                        <p class="text-sm text-gray-600">${t.description || t.title}</p>
+                                        <p class="text-xs text-gray-500">Dibuat oleh: ${t.created_by}</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-sm font-medium">${formatCurrency(Math.abs(t.amount))}</p>
+                                        <p class="text-xs text-gray-500">${formatDate(t.created_at)}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `);
+            document.body.appendChild(modal);
+        }
+
+        function createModuleModal(title, content) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-gray-600 bg-opacity-50 z-50 flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-screen overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                        <h3 class="text-lg font-medium text-gray-900">${title}</h3>
+                        <button onclick="this.closest('.fixed').remove()" class="text-gray-400 hover:text-gray-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="p-6 overflow-y-auto max-h-96">
+                        ${content}
+                    </div>
+                </div>
+            `;
+            return modal;
+        }
+
+        function getKasBalance(kasType) {
+            return transactions
+                .filter(t => t.jenis_kas === kasType)
+                .reduce((sum, t) => sum + t.amount, 0);
+        }
+
+        function generateReport() {
+            const modal = createModuleModal('📊 Generate Laporan BUMDes', `
+                <div class="space-y-6">
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <h4 class="font-medium text-blue-900">🏢 Cikahuripan Makmur Mandiri Sejahtera Cikahuripan (CMMSC)</h4>
+                        <p class="text-sm text-blue-700">Desa Cikahuripan, Kec. Kalpanunggal, Kab. Bogor</p>
+                        <p class="text-xs text-blue-600">Pilih jenis laporan yang ingin Anda generate</p>
+                    </div>
+                    
+                    <!-- Filter Periode -->
+                    <div class="bg-white border rounded-lg p-4">
+                        <h5 class="font-medium text-gray-900 mb-3">📅 Filter Periode</h5>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Dari Tanggal</label>
+                                <input type="date" id="report-start-date" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Sampai Tanggal</label>
+                                <input type="date" id="report-end-date" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Unit Usaha</label>
+                                <select id="report-unit-filter" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="">Semua Unit</option>
+                                    <option value="Unit Perdagangan dan Jasa">Unit Perdagangan dan Jasa</option>
+                                    <option value="Unit Internet Desa">Unit Internet Desa</option>
+                                    <option value="Unit Ketahanan Pangan Ayam Petelur">Unit Ketahanan Pangan Ayam Petelur</option>
+                                    <option value="Unit Pengelolaan Sampah Desa">Unit Pengelolaan Sampah Desa</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Jenis Laporan -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Laporan Kas Harian -->
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer" onclick="generateKasHarian()">
+                            <div class="flex items-center mb-3">
+                                <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                                    <span class="text-green-600 text-lg">📋</span>
+                                </div>
+                                <h5 class="font-medium text-green-900">Kas Harian</h5>
+                            </div>
+                            <p class="text-sm text-green-700">Laporan kas masuk dan keluar harian sesuai format BKU</p>
+                        </div>
+                        
+                        <!-- Laporan Bulanan -->
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer" onclick="generateBulanan()">
+                            <div class="flex items-center mb-3">
+                                <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                                    <span class="text-blue-600 text-lg">📊</span>
+                                </div>
+                                <h5 class="font-medium text-blue-900">Rekapitulasi Bulanan</h5>
+                            </div>
+                            <p class="text-sm text-blue-700">Ringkasan keuangan per bulan dan per unit usaha</p>
+                        </div>
+                        
+                        <!-- Laporan Tahunan -->
+                        <div class="bg-purple-50 border border-purple-200 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer" onclick="generateTahunan()">
+                            <div class="flex items-center mb-3">
+                                <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
+                                    <span class="text-purple-600 text-lg">📈</span>
+                                </div>
+                                <h5 class="font-medium text-purple-900">Laporan Tahunan</h5>
+                            </div>
+                            <p class="text-sm text-purple-700">Laporan komprehensif untuk pertanggungjawaban tahunan</p>
+                        </div>
+                        
+                        <!-- Neraca -->
+                        <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer" onclick="generateNeraca()">
+                            <div class="flex items-center mb-3">
+                                <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center mr-3">
+                                    <span class="text-indigo-600 text-lg">⚖️</span>
+                                </div>
+                                <h5 class="font-medium text-indigo-900">Neraca</h5>
+                            </div>
+                            <p class="text-sm text-indigo-700">Laporan posisi keuangan aset, kewajiban, dan ekuitas</p>
+                        </div>
+                        
+                        <!-- Laba Rugi -->
+                        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer" onclick="generateLabaRugi()">
+                            <div class="flex items-center mb-3">
+                                <div class="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center mr-3">
+                                    <span class="text-yellow-600 text-lg">💰</span>
+                                </div>
+                                <h5 class="font-medium text-yellow-900">Laba Rugi</h5>
+                            </div>
+                            <p class="text-sm text-yellow-700">Laporan pendapatan, beban, dan laba bersih periode</p>
+                        </div>
+                        
+                        <!-- Laporan Kemendes -->
+                        <div class="bg-orange-50 border border-orange-200 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer" onclick="generateKemendes()">
+                            <div class="flex items-center mb-3">
+                                <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center mr-3">
+                                    <span class="text-orange-600 text-lg">🏛️</span>
+                                </div>
+                                <h5 class="font-medium text-orange-900">Format Kemendes</h5>
+                            </div>
+                            <p class="text-sm text-orange-700">Laporan sesuai Permendesa PDTT No. 3 Tahun 2021</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Statistik Cepat -->
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h5 class="font-medium text-gray-900 mb-3">📈 Statistik Cepat</h5>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                            <div>
+                                <p class="text-2xl font-bold text-green-600">${transactions.filter(t => t.amount > 0).length}</p>
+                                <p class="text-sm text-gray-600">Kas Masuk</p>
+                            </div>
+                            <div>
+                                <p class="text-2xl font-bold text-red-600">${transactions.filter(t => t.amount < 0).length}</p>
+                                <p class="text-sm text-gray-600">Kas Keluar</p>
+                            </div>
+                            <div>
+                                <p class="text-2xl font-bold text-blue-600">${transactions.length}</p>
+                                <p class="text-sm text-gray-600">Total Transaksi</p>
+                            </div>
+                            <div>
+                                <p class="text-2xl font-bold text-purple-600">${formatCurrency(transactions.reduce((sum, t) => sum + (t.amount || 0), 0))}</p>
+                                <p class="text-sm text-gray-600">Saldo Akhir</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `);
+            
+            // Set default dates
+            const today = new Date();
+            const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+            document.getElementById('report-start-date').value = firstDay.toISOString().split('T')[0];
+            document.getElementById('report-end-date').value = today.toISOString().split('T')[0];
+            
+            document.body.appendChild(modal);
+        }
+
+        // Report generation functions
+        function getFilteredTransactions() {
+            const startDate = document.getElementById('report-start-date')?.value;
+            const endDate = document.getElementById('report-end-date')?.value;
+            const unitFilter = document.getElementById('report-unit-filter')?.value;
+            
+            let filtered = transactions;
+            
+            if (startDate) {
+                filtered = filtered.filter(t => t.date >= startDate);
+            }
+            if (endDate) {
+                filtered = filtered.filter(t => t.date <= endDate);
+            }
+            if (unitFilter) {
+                filtered = filtered.filter(t => t.unit_usaha === unitFilter);
+            }
+            
+            return filtered;
+        }
+
+        function generateKasHarian() {
+            const filteredTransactions = getFilteredTransactions();
+            const startDate = document.getElementById('report-start-date')?.value || 'Semua';
+            const endDate = document.getElementById('report-end-date')?.value || 'Semua';
+            
+            let saldo = 0;
+            const csvContent = "data:text/csv;charset=utf-8," 
+                + `LAPORAN KAS HARIAN\n`
+                + `BUMDes: Cikahuripan Makmur Mandiri Sejahtera Cikahuripan (CMMSC)\n`
+                + `Desa: Cikahuripan, Kec. Kalpanunggal, Kab. Bogor\n`
+                + `Periode: ${startDate} s/d ${endDate}\n\n`
+                + "Tanggal,Keterangan,Unit Usaha,Jenis Kas,Kas Masuk,Kas Keluar,Saldo\n"
+                + filteredTransactions
+                    .sort((a, b) => new Date(a.date) - new Date(b.date))
+                    .map(t => {
+                        saldo += t.amount;
+                        const masuk = t.amount > 0 ? t.amount : 0;
+                        const keluar = t.amount < 0 ? Math.abs(t.amount) : 0;
+                        return `${t.date},"${t.description || t.title}","${t.unit_usaha}","${t.jenis_kas || ''}",${masuk},${keluar},${saldo}`;
+                    }).join("\n");
+
+            downloadFile(csvContent, `Laporan_Kas_Harian_CMMSC_${new Date().toISOString().split('T')[0]}.csv`);
+            showToast('Laporan kas harian berhasil didownload', 'success');
+        }
+
+        function generateBulanan() {
+            const filteredTransactions = getFilteredTransactions();
+            const units = ['Unit Perdagangan dan Jasa', 'Unit Internet Desa', 'Unit Ketahanan Pangan Ayam Petelur', 'Unit Pengelolaan Sampah Desa'];
+            
+            const csvContent = "data:text/csv;charset=utf-8," 
+                + `LAPORAN REKAPITULASI BULANAN\n`
+                + `BUMDes: Cikahuripan Makmur Mandiri Sejahtera Cikahuripan (CMMSC)\n`
+                + `Desa: Cikahuripan, Kec. Kalpanunggal, Kab. Bogor\n`
+                + `Tanggal Generate: ${new Date().toLocaleDateString('id-ID')}\n\n`
+                + "Unit Usaha,Total Pendapatan,Total Beban,Laba/Rugi,Jumlah Transaksi\n"
+                + units.map(unit => {
+                    const unitTransactions = filteredTransactions.filter(t => t.unit_usaha === unit);
+                    const pendapatan = unitTransactions.filter(t => t.amount > 0).reduce((sum, t) => sum + t.amount, 0);
+                    const beban = Math.abs(unitTransactions.filter(t => t.amount < 0).reduce((sum, t) => sum + t.amount, 0));
+                    const labaRugi = pendapatan - beban;
+                    return `"${unit}",${pendapatan},${beban},${labaRugi},${unitTransactions.length}`;
+                }).join("\n");
+
+            downloadFile(csvContent, `Laporan_Bulanan_CMMSC_${new Date().toISOString().split('T')[0]}.csv`);
+            showToast('Laporan bulanan berhasil didownload', 'success');
+        }
+
+        function generateTahunan() {
+            const filteredTransactions = getFilteredTransactions();
+            const currentYear = new Date().getFullYear();
+            
+            // Group by month
+            const monthlyData = {};
+            for (let i = 0; i < 12; i++) {
+                const month = i + 1;
+                const monthName = new Date(currentYear, i, 1).toLocaleDateString('id-ID', { month: 'long' });
+                const monthTransactions = filteredTransactions.filter(t => {
+                    const transDate = new Date(t.date);
+                    return transDate.getMonth() === i && transDate.getFullYear() === currentYear;
+                });
+                
+                const pendapatan = monthTransactions.filter(t => t.amount > 0).reduce((sum, t) => sum + t.amount, 0);
+                const beban = Math.abs(monthTransactions.filter(t => t.amount < 0).reduce((sum, t) => sum + t.amount, 0));
+                
+                monthlyData[monthName] = { pendapatan, beban, labaRugi: pendapatan - beban };
+            }
+            
+            const csvContent = "data:text/csv;charset=utf-8," 
+                + `LAPORAN TAHUNAN ${currentYear}\n`
+                + `BUMDes: Cikahuripan Makmur Mandiri Sejahtera Cikahuripan (CMMSC)\n`
+                + `Desa: Cikahuripan, Kec. Kalpanunggal, Kab. Bogor\n\n`
+                + "Bulan,Pendapatan,Beban,Laba/Rugi\n"
+                + Object.entries(monthlyData).map(([month, data]) => 
+                    `"${month}",${data.pendapatan},${data.beban},${data.labaRugi}`
+                ).join("\n");
+
+            downloadFile(csvContent, `Laporan_Tahunan_CMMSC_${currentYear}.csv`);
+            showToast('Laporan tahunan berhasil didownload', 'success');
+        }
+
+        function generateNeraca() {
+            const filteredTransactions = getFilteredTransactions();
+            const totalAset = filteredTransactions.filter(t => t.amount > 0).reduce((sum, t) => sum + t.amount, 0);
+            const totalKewajiban = Math.abs(filteredTransactions.filter(t => t.amount < 0).reduce((sum, t) => sum + t.amount, 0));
+            const modal = totalAset - totalKewajiban;
+            
+            const csvContent = "data:text/csv;charset=utf-8," 
+                + `NERACA\n`
+                + `BUMDes: Cikahuripan Makmur Mandiri Sejahtera Cikahuripan (CMMSC)\n`
+                + `Desa: Cikahuripan, Kec. Kalpanunggal, Kab. Bogor\n`
+                + `Per Tanggal: ${new Date().toLocaleDateString('id-ID')}\n\n`
+                + "Komponen,Jumlah\n"
+                + `"ASET",\n`
+                + `"Kas dan Setara Kas",${totalAset}\n`
+                + `"Total Aset",${totalAset}\n`
+                + `"",\n`
+                + `"KEWAJIBAN & EKUITAS",\n`
+                + `"Kewajiban Jangka Pendek",${totalKewajiban}\n`
+                + `"Modal BUMDes",${modal}\n`
+                + `"Total Kewajiban & Ekuitas",${totalAset}\n`;
+
+            downloadFile(csvContent, `Neraca_CMMSC_${new Date().toISOString().split('T')[0]}.csv`);
+            showToast('Laporan neraca berhasil didownload', 'success');
+        }
+
+        function generateLabaRugi() {
+            const filteredTransactions = getFilteredTransactions();
+            const pendapatan = filteredTransactions.filter(t => t.amount > 0).reduce((sum, t) => sum + t.amount, 0);
+            const beban = Math.abs(filteredTransactions.filter(t => t.amount < 0).reduce((sum, t) => sum + t.amount, 0));
+            const labaRugi = pendapatan - beban;
+            
+            const csvContent = "data:text/csv;charset=utf-8," 
+                + `LAPORAN LABA RUGI\n`
+                + `BUMDes: Cikahuripan Makmur Mandiri Sejahtera Cikahuripan (CMMSC)\n`
+                + `Desa: Cikahuripan, Kec. Kalpanunggal, Kab. Bogor\n`
+                + `Periode: ${new Date().toLocaleDateString('id-ID')}\n\n`
+                + "Komponen,Jumlah\n"
+                + `"PENDAPATAN",${pendapatan}\n`
+                + `"BEBAN OPERASIONAL",${beban}\n`
+                + `"${labaRugi >= 0 ? 'LABA BERSIH' : 'RUGI BERSIH'}",${labaRugi}\n`;
+
+            downloadFile(csvContent, `Laba_Rugi_CMMSC_${new Date().toISOString().split('T')[0]}.csv`);
+            showToast('Laporan laba rugi berhasil didownload', 'success');
+        }
+
+        function generateKemendes() {
+            const filteredTransactions = getFilteredTransactions();
+            const units = ['Unit Perdagangan dan Jasa', 'Unit Internet Desa', 'Unit Ketahanan Pangan Ayam Petelur', 'Unit Pengelolaan Sampah Desa'];
+            
+            const csvContent = "data:text/csv;charset=utf-8," 
+                + `LAPORAN KEMENDES PDTT\n`
+                + `BUMDes: Cikahuripan Makmur Mandiri Sejahtera Cikahuripan (CMMSC)\n`
+                + `Desa: Cikahuripan, Kec. Kalpanunggal, Kab. Bogor\n`
+                + `Sesuai Permendesa PDTT No. 3 Tahun 2021\n`
+                + `Tanggal: ${new Date().toLocaleDateString('id-ID')}\n\n`
+                + "No,Unit Usaha,Pendapatan,Beban,Laba/Rugi,Status\n"
+                + units.map((unit, index) => {
+                    const unitTransactions = filteredTransactions.filter(t => t.unit_usaha === unit);
+                    const pendapatan = unitTransactions.filter(t => t.amount > 0).reduce((sum, t) => sum + t.amount, 0);
+                    const beban = Math.abs(unitTransactions.filter(t => t.amount < 0).reduce((sum, t) => sum + t.amount, 0));
+                    const labaRugi = pendapatan - beban;
+                    const status = labaRugi >= 0 ? 'Menguntungkan' : 'Rugi';
+                    return `${index + 1},"${unit}",${pendapatan},${beban},${labaRugi},"${status}"`;
+                }).join("\n");
+
+            downloadFile(csvContent, `Laporan_Kemendes_CMMSC_${new Date().toISOString().split('T')[0]}.csv`);
+            showToast('Laporan format Kemendes berhasil didownload', 'success');
+        }
+
+        // Utility functions
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500';
+            
+            toast.className = `fixed top-4 right-4 ${bgColor} text-white px-6 py-3 rounded-lg shadow-lg z-50 transition-all duration-300`;
+            toast.textContent = message;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-20px)';
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, 3000);
+        }
+
+        // Event listeners setup
+        function setupEventListeners() {
+            const transactionForm = document.getElementById('transaction-form');
+            const loginForm = document.getElementById('login-form');
+            const editTransactionForm = document.getElementById('edit-transaction-form');
+            
+            if (transactionForm) {
+                transactionForm.addEventListener('submit', handleTransactionSubmit);
+            }
+            if (loginForm) {
+                loginForm.addEventListener('submit', handleLogin);
+            }
+            if (editTransactionForm) {
+                editTransactionForm.addEventListener('submit', handleEditSubmit);
+            }
+        }
+
+        // Initialize app when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            setupEventListeners();
+            initializeApp();
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99e87d345372e9d3',t:'MTc2MzE0NDA3Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
